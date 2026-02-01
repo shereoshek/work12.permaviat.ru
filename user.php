@@ -2,6 +2,7 @@
 	session_start();
 	include("./settings/connect_datebase.php");
 	
+
 	if (isset($_SESSION['user'])) {
 		if($_SESSION['user'] == -1) {
 			header("Location: login.php");

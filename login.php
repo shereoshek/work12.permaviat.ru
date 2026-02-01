@@ -1,17 +1,16 @@
 <?php
-	session_start();
-	include("./settings/connect_datebase.php");
-	
-	if (isset($_SESSION['user'])) {
-		if($_SESSION['user'] != -1) {
-			
-			$user_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = ".$_SESSION['user']);
-			while($user_read = $user_query->fetch_row()) {
-				if($user_read[3] == 0) header("Location: user.php");
-				else if($user_read[3] == 1) header("Location: admin.php");
-			}
-		}
- 	}
+include("./settings/connect_datebase.php");
+
+if (isset($_COOKIE['user'])) {
+    $user_id = $_COOKIE['user'];
+    if ($user_id != -1) {
+        $user_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = " . $user_id);
+        while($user_read = $user_query->fetch_row()) {
+            if($user_read[3] == 0) header("Location: user.php");
+            else if($user_read[3] == 1) header("Location: admin.php");
+        }
+    }
+}
 ?>
 <html>
 	<head> 

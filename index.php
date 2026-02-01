@@ -1,6 +1,5 @@
 <?php
-	session_start();
-	include("./settings/connect_datebase.php");
+include("./settings/connect_datebase.php");
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -13,17 +12,15 @@
 	</head>
 	<body>
 		<div class="top-menu">
-			<a class="button" href = "./login.php">Войти</a>
+			<a class="button" href="./login.php">Войти</a>
 		
-			<a href=#><img src = "img/logo1.png"/></a>
+			<a href="#"><img src="img/logo1.png"/></a>
 			<div class="name">
 				<a href="index.php">
 					<div class="subname">БЗОПАСНОСТЬ  ВЕБ-ПРИЛОЖЕНИЙ</div>
 					Пермский авиационный техникум им. А. Д. Швецова
 				</a>
 			</div>
-			
-			
 		</div>
 		<div class="space"> </div>
 		<div class="main">
@@ -38,32 +35,28 @@
 
 							echo '
 								<div class="specialty">
-									<div class = "slider">
-										<div class = "inner">
+									<div class="slider">
+										<div class="inner">
 											<div class="name">'.$read_news["title"].'</div>
 											<div class="description" style="overflow: auto;">
-												<img src = "'.$read_news["img"].'" style="width: 50px; box-shadow: 0 2px 2px 0 rgba(0,0,0,.14), 0 3px 1px -2px rgba(0,0,0,.12), 0 1px 5px 0 rgba(0,0,0,.2); float: left; margin-right: 10px;">
+												<img src="'.$read_news["img"].'" style="width: 50px; box-shadow: 0 2px 2px 0 rgba(0,0,0,.14), 0 3px 1px -2px rgba(0,0,0,.12), 0 1px 5px 0 rgba(0,0,0,.2); float: left; margin-right: 10px;">
 												'.$read_news["text"].'
-												
 											</div>
-											<div class="messages">
-												';
+											<div class="messages">';
 												while($ReadMessages = $QueryMessages->fetch_assoc()) {
 													echo "<div>".$ReadMessages["Messages"]."</div>";
 												}
 											echo '</div>';
 
-											
-											if (isset($_SESSION['user'])) {
-												echo 
-													'<div class="messages" id="'.$read_news["id"].'">
+											// Проверяем авторизацию через COOKIE вместо сессии
+											if (isset($_COOKIE['user'])) {
+												echo '<div class="messages" id="'.$read_news["id"].'">
 														<input type="text">
 														<div class="button" style="float: right; margin-top: 0px; margin-right: 0px;" onclick="SendMessage(this)">Отправить</div>
 													</div>';
 											}
 											
-										echo 
-										'</div>
+										echo '</div>
 									</div>
 								</div>
 							';
@@ -71,8 +64,8 @@
 					?>
 					<div class="footer">
 						© КГАПОУ "Авиатехникум", 2020
-						<a href=#>Конфиденциальность</a>
-						<a href=#>Условия</a>
+						<a href="#">Конфиденциальность</a>
+						<a href="#">Условия</a>
 					</div>
 				</div>
 			</div>
@@ -89,24 +82,22 @@
 			Data.append("IdPost", IdPost);
 			
 			$.ajax({
-					url         : 'ajax/message.php',
-					type        : 'POST',
-					data        : Data,
-					cache       : false,
-					dataType    : 'html',
-					processData : false,
-					contentType : false, 
-					success: function (_data) {
-						console.log(_data);
-						sender.parentElement.children[0].value = "";
-						sender.parentElement.parentElement.children[2].innerHTML += "<div>" + Message + "</div>";
-
-					},
-					// функция ошибки
-					error: function( ){
-						console.log('Системная ошибка!');
-					}
-				});
+				url: 'ajax/message.php',
+				type: 'POST',
+				data: Data,
+				cache: false,
+				dataType: 'html',
+				processData: false,
+				contentType: false, 
+				success: function (_data) {
+					console.log(_data);
+					sender.parentElement.children[0].value = "";
+					sender.parentElement.parentElement.children[2].innerHTML += "<div>" + Message + "</div>";
+				},
+				error: function() {
+					console.log('Системная ошибка!');
+				}
+			});
 		}
 	</script>
 </html>

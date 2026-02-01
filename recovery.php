@@ -1,16 +1,15 @@
 <?php
-	session_start();
-	if (isset($_SESSION['user'])) {
-		if($_SESSION['user'] != -1) {
-			include("./settings/connect_datebase.php");
-			
-			$user_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = ".$_SESSION['user']);
-			while($user_read = $user_query->fetch_row()) {
-				if($user_read[3] == 0) header("Location: user.php");
-				else if($user_read[3] == 1) header("Location: admin.php");
-			}
-		}
- 	}
+if (isset($_COOKIE['user'])) {
+    if ($_COOKIE['user'] != -1) {
+        include("./settings/connect_datebase.php");
+        
+        $user_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = " . (int)$_COOKIE['user']);
+        while($user_read = $user_query->fetch_row()) {
+            if($user_read[3] == 0) header("Location: user.php");
+            else if($user_read[3] == 1) header("Location: admin.php");
+        }
+    }
+}
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -94,20 +93,15 @@
 				var data = new FormData();
 				data.append("login", _login);
 				
-				// AJAX запрос
 				$.ajax({
 					url         : 'ajax/recovery.php',
-					type        : 'POST', // важно!
+					type        : 'POST',
 					data        : data,
 					cache       : false,
 					dataType    : 'html',
-					// отключаем обработку передаваемых данных, пусть передаются как есть
 					processData : false,
-					// отключаем установку заголовка типа запроса. Так jQuery скажет серверу что это строковой запрос
 					contentType : false, 
-					// функция успешного ответа сервера
 					success: function (_data) {
-						
 						if(_data == -1) {
 							EnableError();
 							loading.style.display = "none";
@@ -120,8 +114,7 @@
 							document.getElementsByClassName('login')[0].style.display = "none";
 						}
 					},
-					// функция ошибки
-					error: function( ){
+					error: function() {
 						console.log('Системная ошибка!');
 						loading.style.display = "none";
 						button.className = "button";

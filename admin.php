@@ -1,18 +1,25 @@
 <?php
-	session_start();
-	include("./settings/connect_datebase.php");
-	
-	if (isset($_SESSION['user'])) {
-		if($_SESSION['user'] != -1) {
-			$user_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = ".$_SESSION['user']); // проверяем
-			while($user_read = $user_query->fetch_row()) {
-				if($user_read[3] == 0) header("Location: index.php");
-			}
-		} else header("Location: login.php");
- 	} else {
-		header("Location: login.php");
-		echo "Пользователя не существует";
-	}
+include("./settings/connect_datebase.php");
+
+// Проверяем авторизацию через cookie
+if (isset($_COOKIE['user'])) {
+    if ($_COOKIE['user'] != -1) {
+        $user_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = " . (int)$_COOKIE['user']);
+        $user_read = $user_query->fetch_row();
+        
+        // Если пользователь не админ (roll == 0) — выкидываем на главную
+        if ($user_read && $user_read[3] == 0) {
+            header("Location: index.php");
+            exit;
+        }
+    } else {
+        header("Location: login.php");
+        exit;
+    }
+} else {
+    header("Location: login.php");
+    exit;
+}
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -25,8 +32,7 @@
 	</head>
 	<body>
 		<div class="top-menu">
-
-			<a href=#><img src = "img/logo1.png"/></a>
+			<a href="#"><img src="img/logo1.png"/></a>
 			<div class="name">
 				<a href="index.php">
 					<div class="subname">БЗОПАСНОСТЬ  ВЕБ-ПРИЛОЖЕНИЙ</div>
@@ -45,8 +51,8 @@
 			
 				<div class="footer">
 					© КГАПОУ "Авиатехникум", 2020
-					<a href=#>Конфиденциальность</a>
-					<a href=#>Условия</a>
+					<a href="#">Конфиденциальность</a>
+					<a href="#">Условия</a>
 				</div>
 			</div>
 		</div>
@@ -54,17 +60,17 @@
 		<script>
 			function logout() {
 				$.ajax({
-					url         : 'ajax/logout.php',
-					type        : 'POST', // важно!
-					data        : null,
-					cache       : false,
-					dataType    : 'html',
-					processData : false,
-					contentType : false, 
+					url: 'ajax/logout.php',
+					type: 'POST',
+					data: null,
+					cache: false,
+					dataType: 'html',
+					processData: false,
+					contentType: false, 
 					success: function (_data) {
 						location.reload();
 					},
-					error: function( ){
+					error: function() {
 						console.log('Системная ошибка!');
 					}
 				});

@@ -17,14 +17,14 @@
 	setcookie("IP", $user_ip, [
 		'expires' => time() +3600,
 		'path'=> '/',
-		'secure' => true,
+		'secure' => false,
 		'httponly'=> true
 	]);
 
 	setcookie("Datetime", date("Y-m-d H:i:s"), [
 		'expires' => time() +3600,
 		'path'=> '/',
-		'secure' => true,
+		'secure' => false,
 		'httponly'=> true
 	]);
 ?>

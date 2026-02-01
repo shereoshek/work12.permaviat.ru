@@ -1,4 +1,8 @@
 <?php
-	session_start();
-	session_destroy();
+setcookie("user", "", [
+    'expires' => time() - 3600,
+    'path' => '/',
+    'secure' => false,
+    'httponly' => true
+]);
 ?>

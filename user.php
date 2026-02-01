@@ -1,20 +1,24 @@
 <?php
-	session_start();
-	include("./settings/connect_datebase.php");
-	
+include("./settings/connect_datebase.php");
 
-	if (isset($_SESSION['user'])) {
-		if($_SESSION['user'] == -1) {
-			header("Location: login.php");
-		} else {
-			// проверяем пользователя, если админ выкидываем на админа
-			$user_to_query = $mysqli->query("SELECT `roll` FROM `users` WHERE `id` = ".$_SESSION['user']);
-			$user_to_read = $user_to_query->fetch_row();
-			
-			if($user_to_read[0] == 1) header("Location: login.php");
-		}
- 	} else header("Location: login.php");
-	
+if (isset($_COOKIE['user'])) {
+    $user_id = $_COOKIE['user'];
+    if ($user_id == -1) {
+        header("Location: login.php");
+        exit;
+    } else {
+        $user_to_query = $mysqli->query("SELECT `roll` FROM `users` WHERE `id` = " . (int)$user_id);
+        $user_to_read = $user_to_query->fetch_row();
+        
+        if ($user_to_read[0] == 1) {
+            header("Location: login.php");
+            exit;
+        }
+    }
+} else {
+    header("Location: login.php");
+    exit;
+}
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -45,7 +49,7 @@
 				<div class="name" style="padding-bottom: 0px;">Личный кабинет</div>
 				<div class="description">Добро пожаловать: 
 					<?php
-						$user_to_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = ".$_SESSION['user']);
+						$user_to_query = $mysqli->query("SELECT * FROM `users` WHERE `id` = " . (int)$_COOKIE['user']);
 						$user_to_read = $user_to_query->fetch_row();
 						
 						echo $user_to_read[1];
@@ -75,20 +79,16 @@
 					// AJAX запрос
 					$.ajax({
 						url         : 'ajax/delete_statement.php',
-						type        : 'POST', // важно!
+						type        : 'POST',
 						data        : data,
 						cache       : false,
 						dataType    : 'html',
-						// отключаем обработку передаваемых данных, пусть передаются как есть
 						processData : false,
-						// отключаем установку заголовка типа запроса. Так jQuery скажет серверу что это строковой запрос
 						contentType : false, 
-						// функция успешного ответа сервера
 						success: function (_data) {
 							console.log(_data);
 							location.reload();
 						},
-						// функция ошибки
 						error: function(){
 							console.log('Системная ошибка!');
 						}
@@ -99,7 +99,7 @@
 			function logout() {
 				$.ajax({
 					url         : 'ajax/logout.php',
-					type        : 'POST', // важно!
+					type        : 'POST',
 					data        : null,
 					cache       : false,
 					dataType    : 'html',
